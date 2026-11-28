@@ -134,6 +134,7 @@ earshot/
 │       ├── common.py           ← python_function(), log_group(), removal policy, tags
 │       ├── stacks/base_stack.py      ← persistent stack (composes constructs)
 │       ├── stacks/pipeline_stack.py  ← ephemeral stack (composes constructs)
+│       ├── stacks/service_check_stack.py  ← throwaway M6-03 check (`make service-check` only)
 │       └── constructs/         ← one file per owner (see table)
 ├── services/                   ← ALL Lambda code; deployed as one asset dir
 │   ├── shared/                 ← names.py (single source for §9 names), http.py, log.py (EMF metrics), validate.py, clock.py
@@ -144,11 +145,23 @@ earshot/
 │   └── recs_writer/handler.py
 ├── athena/                     ← recs.sql, popular.sql, reconcile_trending.sql, count_events.sql
 ├── simulator/                  ← python -m simulator ...
-├── web/                        ← React app
-├── scripts/                    ← seed_catalog.py, set_flag.py, pipeline_up.sh, pipeline_down.sh, ...
-├── tests/unit/  tests/acceptance/  tests/load/
+├── web/                        ← React app (Vite + TS); `make deploy-base` builds it
+├── scripts/
+│   ├── catalog/                ← fetch_catalog.py, check_featured.py, seed_catalog.py (`make seed`) (M2)
+│   ├── set_flag.py             ← recs feature flags (M2)
+│   ├── create_sim_bot.py       ← sim-bot Cognito user + SSM password (M1)
+│   ├── account_check.py        ← Lambda/EC2 limits, `make account-check` (M6)
+│   └── cost_check.py           ← hourly-billed leftovers, `make cost-check` (M6)
+├── tests/
+│   ├── unit/                   ← pytest; CI runs these (`make test`)
+│   ├── acceptance/             ← S1–S10 checks, one `s<N>_*.py` per criterion; `make acceptance` (M6 + owners)
+│   └── load/                   ← Locust `/home` test for S6, run from the simulator EC2 instance (M6)
+├── .github/
+│   ├── pull_request_template.md
+│   └── workflows/              ← ci.yml (lint, test, synth), contract-status.yml (all-member approval to change the contract status)
 └── docs/
     ├── BRD.md                  ← business requirements
+    ├── topic-summary.md        ← topic summary sent to the instructor (historical)
     ├── results.md              ← measured S1–S10 results
     └── ai-usage.md             ← AI tool citations for the slides
 ```
@@ -545,6 +558,14 @@ Add the newest entry at the top: `YYYY-MM-DD · M<#> · §<section> · what chan
 |---|---|---|---|
 | 2026-11-26 | All | §6–§9 | G0-1: contracts §6–§9 reviewed and approved on GitHub by all 6 members; status `DRAFT` → `FROZEN`. From now on only additive changes (new optional field, new route, new item type) through a `contract-change` PR (§12); never rename or remove a field |
 | 2026-11-25 | M6 | §12 | New CI check **contract status approvals** (`.github/workflows/contract-status.yml`): a PR that changes the "Contract status" line fails it until every member except its author has approved on GitHub. Other PRs pass at once |
+| 2026-11-26 | M5 | §10 | M5-05 recs job. Runs on demand (no schedule): Step Functions console, or `aws stepfunctions start-execution --state-machine-arn <arn>`. `run_id` is the execution's name; the windows end at the start time, or at the optional input `{"as_of": "<ISO time>"}`. Both queries write to `recs-runs/<run_id>/`. The Athena steps are hand-written states, not CDK's `AthenaStartQueryExecution`, which grants every S3 object, bucket creation and Glue writes; the role gets only this stage's workgroup, events table, `events/` reads, `recs-runs/` writes and the writer. No CloudWatch log group: Standard executions keep 90 days of history in the console. Writer timeout 120 s |
+| 2026-11-26 | M5 | §8.1, §10 | M5-04 recs writer. Input from the state machine: `{"run_id", "recs_csv", "popular_csv"}`, the `s3://` paths of the two Athena results; anything outside `s3://<lake>/recs-runs/` is refused. Both results are parsed completely before any write, so a malformed result fails the run and the previous items stay. Each user's `RECS` item is replaced whole; a user who no longer qualifies keeps their last item (no cleanup scan or expiry). An empty `popular.sql` result still writes `POPULAR` with `items: []` (`/home` treats it like a missing item) |
+| 2026-11-26 | M1 | §9 | Login page: separate **Log in** and **Sign up** buttons. Sign up runs the same code + PKCE flow on Cognito's `/signup` page (it takes the same parameters as `/oauth2/authorize` and returns the same code), so nothing changes for the API or the web client |
+| 2026-11-26 | M1 | §6 | M1-08: the web player also retries a batch after a network error, 429 or 5xx (≤ 3 times, backoff 0.5/1/2 s + jitter), not only `THROTTLED` rejects: each event has its own `event_id` and the backend never double-counts one, so a resend is safe. Other rejects and 400/401/403 are dropped and logged. The resume jump (M1-07) is reported as a normal `seek`. A new `session_id` starts each time an episode is loaded; switching episodes or closing the player first reports a `pause` for the old one |
+| 2026-11-26 | M1 | §6 | M1-07: the web player starts playback right away, then asks `GET /progress/{id}` and seeks to the saved position (S2's ±2 s). A position within 15 s of the end, or `completed`, starts over. If the API doesn't answer within 2.5 s, playback continues from the card's `position_sec` (or 0) |
+| 2026-11-26 | M1 | §6 | M1-06: the web app's listening region (§6 `region`) defaults to `us-east` and is picked on Settings; it's stored in `localStorage` (`earshot.region`), so it applies to every event the browser sends. Live Trending polls `GET /trending?limit=20` every 5 s and pauses while the tab is hidden |
+| 2026-11-25 | M5 | §10 | M5-02 archiver. A message whose body isn't `{"events": [...]}` is reported as failed on its own (unlike the processor, which skips it), so after 5 receives it lands in the DLQ and is alarmed instead of silently missing from the lake. An event without every §6 field or a usable `server_ts` is skipped and logged. No `ContentEncoding` header on the `.json.gz` objects. No custom metric. A failed S3 write is *reported* (whole batch), not raised, so the "archiver errors" alarm doesn't see it: it shows as an ERROR log line and, after 5 tries, in the DLQ alarm |
+| 2026-11-25 | M1 | §9 | M1-05: the web app's redirect URI is the page's own origin with no trailing slash (the CloudFront URL or `http://localhost:5173`, matching the web client's callbacks). Tokens live in `localStorage` and renew silently; a 401 from the API signs the user out of the app. Log out also calls Cognito's `/logout` with `logout_uri` = the same origin |
 | 2026-11-25 | M1 | §9 | M1-04: `config.json`'s `cognitoDomain` is the managed login **base URL** (`https://<prefix>.auth.us-east-1.amazoncognito.com`), not only the prefix. Values that don't exist yet are empty strings. The web build's own `config.json` (local dev values from `web/public`) is never uploaded. Every deploy invalidates `/*`, so a new build and config show up right away |
 | 2026-11-25 | M2 | §7.1 | Errors made by API Gateway itself (401 bad or missing token, 404 unknown route, 429 throttled, 5xx when the function fails) have the body `{"message":...}`, not `{"error":{...}}`: HTTP APIs can't customize them (found in the M2 recheck). Clients go by the status code; a 429 on `POST /events` is retried like `THROTTLED` |
 | 2026-11-25 | M6 | §6–§9 | G0-1 freeze undone: #46 set the status to `FROZEN` before anyone had approved it, so it's back to `DRAFT`. The freeze is redone in a new PR that can only merge once all 6 members have approved |

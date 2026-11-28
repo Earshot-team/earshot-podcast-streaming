@@ -10,10 +10,26 @@ import { UiContext, useUi } from "./components/UiContext";
 import type { UiActions } from "./components/UiContext";
 import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
+import { Browse } from "./pages/Browse";
+import { LiveTrending } from "./pages/LiveTrending";
+import { Settings } from "./pages/Settings";
+import { SessionLoading, SignIn } from "./pages/SignIn";
+import { useSession } from "./auth/session";
 import { USE_MOCKS } from "./lib/config";
 
-/** App shell: top bar, routed pages, footer, show dialog, search and the player dock. */
+/**
+ * Shows the login screen until someone is logged in (M1-05), then the app. Every API
+ * route except /health needs a token (§7.1), so nothing loads before login.
+ */
 export function App() {
+  const { status } = useSession();
+  if (status === "loading") return <SessionLoading />;
+  if (status !== "signedIn") return <SignIn />;
+  return <SignedInApp />;
+}
+
+/** App shell: top bar, routed pages, footer, show dialog, search and the player dock. */
+function SignedInApp() {
   const [detailShowId, setDetailShowId] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -30,20 +46,9 @@ export function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route
-              path="/browse"
-              element={<Placeholder title="Browse by genre" note="All 8 genres and their shows. Coming in M1-06." />}
-            />
-            <Route
-              path="/trending"
-              element={
-                <Placeholder title="Live Trending" note="Today's most-played episodes, refreshed every 5 seconds. Coming in M1-06." />
-              }
-            />
-            <Route
-              path="/settings"
-              element={<Placeholder title="Settings" note="Pick the region your listening events come from. Coming in M1-06." />}
-            />
+            <Route path="/browse" element={<Browse />} />
+            <Route path="/trending" element={<LiveTrending />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Placeholder title="Page not found" note="There's nothing at this address." />} />
           </Routes>
         </Layout>

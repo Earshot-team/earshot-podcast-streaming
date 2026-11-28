@@ -46,3 +46,16 @@
 | 2026-11-25 | M6 | Kiro (Claude) | Contract status approval check (`.github/workflows/contract-status.yml`) and undoing the early G0-1 freeze |
 | 2026-11-25 | M1 | Kiro (Claude) | Own-stage setup for `tanishqa` (budget, admin user, CLI, bootstrap, deploy) and the M1-02/M1-03 stage checks |
 | 2026-11-25 | M1 | Kiro (Claude) | M1-04 web construct (bucket, CloudFront with OAC, SPA routing, config.json deployment) and unit tests |
+| 2026-11-26 | M6 | Kiro (Claude) | M6-06 Locust `/home` load test, its helpers and runbook, the S6 acceptance check and their unit tests |
+| 2026-11-25 | M1 | Kiro (Claude) | M1-05 web login (react-oidc-context session layer, login screen, account menu, 401 handling) and a headless-browser check against the managed login page |
+| 2026-11-26 | M1 | Kiro (Claude) | M1-06 Browse, Live Trending and Settings pages, region store, live mock trending, and headless-browser checks |
+| 2026-11-26 | M1 | Kiro (Claude) | M1-07 player resume via `GET /progress`, and a headless-browser check against a fake API |
+| 2026-11-26 | M1 | Kiro (Claude) | M1-08 playback event emitter (batching, flushes, retries, keepalive), and a headless-browser check whose events were validated with `shared.validate` |
+| 2026-11-26 | M1 | Kiro (Claude) | test_web.py: read the synthesized config.json the same way on CDK 2.275 and 2.278 (bare vs quoted deploy-time markers) |
+| 2026-11-26 | M1 | Kiro (Claude) | Login page redesign based on the team's Nocturne login design: layout, drifting cover-collage background, feature carousel, separate Log in / Sign up (Cognito `/signup` with PKCE) |
+| 2026-11-25 | M5 | Claude Code (Claude Opus 5.5) | M5-02 archiver: Lambda (batch planning, S3 write, failure reporting), cold queue/DLQ/subscription and SQS trigger constructs, unit and CDK tests |
+| 2026-11-26 | M5 | Claude Code (Claude Opus 5.5) | M5-04 recs writer: Athena CSV parsing, RECS/POPULAR items, S3 read and DynamoDB batch writes, moto tests and an end-to-end test from the archiver's files through the SQL to the items |
+| 2026-11-26 | M5 | Claude Code (Claude Opus 5.5) | M5-05 recs job: writer function, Step Functions state machine (JSONata windows, hand-written Athena steps, scoped IAM) and CDK tests |
+| 2026-11-26 | M5 | Claude Code (Claude Opus 5.5) | Verifying M5-01 to M5-05 and M5-08 in stage `badhri` (deploy, check scripts, Athena queries, recs run, teardown and cost check) |
+| 2026-11-27 | M4 | Copilot SDK in VS Code | M4-05 hot-queue construct, S3 replay and S9 alert acceptance checks, and tests |
+| 2026-11-27 | M4 | Copilot SDK in VS Code | S2 API progress-freshness acceptance check and tests |
