@@ -50,7 +50,7 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | Gate | Reached when | Status |
 |---|---|---|
 | **G0 Foundations** | G0-1, M6-01, M6-02, M6-03, M2-01, M2-07, M3-04 done; every Team row fully ticked | todo |
-| **G1 Thin slice** | In `prod`, an event sent with `curl` to `POST /events` reaches a DynamoDB progress item **and** an Athena row; web login works. Interfaces I1, I5, I6, I12 proven | todo |
+| **G1 Thin slice** | In `prod`, an event sent with `curl` to `POST /events` reaches a DynamoDB progress item **and** an Athena row; web login works. Interfaces I1, I5, I6, I12 proven | done |
 | **G2 Core features** | FR-01–FR-09 (BRD) work on the real backend in `prod`. Interfaces I2, I3, I4, I7 proven | todo |
 | **G3 MVP** | S1 and S2 pass in `prod` and are recorded in `docs/results.md` | todo |
 | **G4 Complete** | Interfaces I8–I11 proven; S3, S5, S7, S8, S9 pass | todo |
@@ -152,12 +152,12 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 
 | ID | From → To | Contract (§) | Proven by | Gate | Status |
 |---|---|---|---|---|---|
-| I1 | Web → Cognito | Code + PKCE, access token | Login in browser | G1 | todo |
+| I1 | Web → Cognito | Code + PKCE, access token | Login in browser | G1 | done |
 | I2 | Web → API reads | §7, EpisodeCard | Home renders real data | G2 | todo |
 | I3 | Web → `POST /events` | §6, §7.5 | 202 + message in the hot queue | G2 | todo |
 | I4 | Simulator → ingest | §7.2 sim client | Run report `accepted` > 0 | G2 | todo |
-| I5 | Ingest → SNS topic → hot queue → processor | §10 | Progress item appears | G1 | todo |
-| I6 | SNS topic → cold queue → archiver → S3 → Athena | §9 Glue table, §10 | `count_events.sql` > 0 | G1 | todo |
+| I5 | Ingest → SNS topic → hot queue → processor | §10 | Progress item appears | G1 | done |
+| I6 | SNS topic → cold queue → archiver → S3 → Athena | §9 Glue table, §10 | `count_events.sql` > 0 | G1 | done |
 | I7 | Processor → DynamoDB → `/home` | §8.1 Progress, Trending | Continue + trending rows | G2 | todo |
 | I8 | Processor → SNS → email | §8.2 QoE | Alert email received | G4 | todo |
 | I9 | Step Functions → DynamoDB → `/home` | §8.1 RECS, POPULAR | Personalized row | G4 | todo |
@@ -170,15 +170,15 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | # | Criterion | Target (CONTEXT §14) | Owner | Measured | Status |
 |---|---|---|---|---|---|
 | S1 | End-to-end flow | Sign up → resume | M1 | | todo |
-| S2 | Resume freshness / accuracy | < 5 s p95, ±2 s | M4 + M1 | | doing |
-| S3 | Bad-input correctness | 0 wrong / 0 double | M4 | | todo |
+| S2 | Resume freshness / accuracy | < 5 s p95, ±2 s | M4 + M1 | FAIL in prod Nov 28: trial 1 not visible in 10 s (hot path 20–25 s) | doing |
+| S3 | Bad-input correctness | 0 wrong / 0 double | M4 | 0 wrong, 0 double from 10,000 events (prod, Nov 28) | done |
 | S4 | Throughput, no loss | 500 ev/s × 10 min, 0 lost | M3 + M6 | | todo |
 | S5 | Hot vs cold agreement | ≤ 1 % | M5 | | todo |
 | S6 | API performance | p95 < 500 ms @ 50 users, < 1 % errors | M6 + M2 | | todo |
 | S7 | Personalization coverage | 100 % eligible; never empty | M5 | | todo |
-| S8 | Graceful degradation | 0 × 5xx, `degraded:true` | M2 | | todo |
-| S9 | Quality alert | Email < 2 min | M4 + M3 | | todo |
-| S10 | Cost & automation | < $30; pipeline-up < 10 min; full deploy < 25 min; 0 idle hourly | M6 | | todo |
+| S8 | Graceful degradation | 0 × 5xx, `degraded:true` | M2 | 0 × 5xx, 20/20 `degraded:true` (prod, Nov 28) | done |
+| S9 | Quality alert | Email < 2 min | M4 + M3 | Alert published 39.1 s after the storm (prod, Nov 28); email arrival time to record | doing |
+| S10 | Cost & automation | < $30; pipeline-up < 10 min; full deploy < 25 min; 0 idle hourly | M6 | 0 hourly-billed after pipeline-down (prod, Nov 28); cost and deploy times to record | doing |
 
 ## Demo runbook (use on demo day)
 
