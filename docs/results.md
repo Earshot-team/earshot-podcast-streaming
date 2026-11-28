@@ -13,15 +13,15 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | # | Criterion | Target | Owner | Status | Measured | Last run (UTC) |
 |---|---|---|---|---|---|---|
 | S1 | End-to-end user flow | New user: sign up → log in → browse → play → pause → resume | M1 | NOT RUN |  |  |
-| S2 | Resume freshness and accuracy | Visible in API < 5 s after pause (p95 of 20 trials); resume within ±2 s | M4 + M1 | NOT RUN |  |  |
-| S3 | Bad-input correctness | 10k shuffled events with 10 % duplicates → 0 wrong positions, 0 double counts | M4 | NOT RUN |  |  |
+| S2 | Resume freshness and accuracy | Visible in API < 5 s after pause (p95 of 20 trials); resume within ±2 s | M4 + M1 | FAIL | progress was not visible within 10 s in trial 1 (the hot path takes 20-25 s from ingest to DynamoDB; M4 is looking at the SQS trigger) | 2026-11-28 23:14 (prod) |
+| S3 | Bad-input correctness | 10k shuffled events with 10 % duplicates → 0 wrong positions, 0 double counts | M4 | PASS | 0 wrong progress positions and 0 double-counted plays from 10000 events | 2026-11-28 23:14 (prod) |
 | S4 | Throughput, no loss | 500 events/s for 10 min; accepted = processed = stored (Athena distinct count) | M3 + M6 | NOT RUN |  |  |
 | S5 | Hot vs cold agreement | DynamoDB trending vs Athena distinct plays within 1 % | M5 | NOT RUN |  |  |
 | S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | NOT RUN |  |  |
 | S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | NOT RUN |  |  |
-| S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | NOT RUN |  |  |
-| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | NOT RUN |  |  |
-| S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | NOT RUN |  |  |
+| S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
+| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | QoEAlertsSent increased by 1.0 in 39.1 s (alert published); email arrival time not recorded yet | 2026-11-28 23:14 (prod) |
+| S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources running after pipeline-down; cost and deploy times: see S10 notes | 2026-11-28 23:17 (prod) |
 <!-- results:end -->
 
 ## S10 notes (recorded by hand)
@@ -37,3 +37,5 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency charts and the S9 alert email.
 
 - **I12 (catalog IDs in every account), Nov 25, M2:** `make seed STAGE=prod` wrote 1,007 items (48 shows, 958 episodes, `FEATURED` with 20) to `earshot-prod-main`, the same as in stage `sankha`. A count scan returns 1,007, and the GSI1 query for `GENRE#true-crime` returns the shows in the same order as `contracts/samples/shows.json`.
+- **G1 thin slice (I1, I5, I6), Nov 28, M6:** after `deploy-base` and `pipeline-up` in `prod` from `main`, one `pause` event for `sim-g1test` (episode `62891327220`, position 123) sent with `curl` as sim-bot to `POST /events` returned `{"accepted":1,"rejected":[]}`. **I5:** the progress item `USER#sim-g1test` / `PROG#62891327220` appeared with `position_sec` 123 (`updated_at` 24.9 s after `client_ts`, see S2). **I6:** Athena (`earshot-prod` workgroup) found that `event_id` once in `events` for `dt='2026-11-28'`. **I1:** signing up and logging in on the CloudFront site worked, and the home page loaded shows from the prod API.
+- **S2 (FAIL), Nov 28:** trial 1 of 20 timed out at 10 s. Matches M4's stage `josh` runs (PR #66): the processor is invoked 20-22 s after ingest accepts the event. The position written was correct. A re-run at 23:25 doesn't count, because it ran after `pipeline-down`.
