@@ -1,8 +1,8 @@
 """S9 · Quality alerting.
 
 Owner: M4 + M3 · Spec: CONTEXT §14 S9, §8.2 (QoE), §11 (``--mode buffer-storm``).
-Test method: send 120 distinct buffer events through ``POST /events`` for one region and
-poll ``QoEAlertsSent`` for up to 2 minutes. The email is partly manual: record its arrival
+Test method: send 200 distinct buffer events through `POST /events` for one region within
+one minute window and poll `QoEAlertsSent` for up to 2 minutes. The email is partly manual: record its arrival
 time by hand in docs/results.md. Confirm the email arrives < 2 minutes after the storm.
 """
 
@@ -20,7 +20,7 @@ from acceptance.harness import Measurement
 if TYPE_CHECKING:
     from acceptance.context import Context
 
-EVENT_COUNT = 120
+EVENT_COUNT = 200
 BATCH_SIZE = 25
 ALERT_TIMEOUT_SECONDS = 120
 POLL_INTERVAL_SECONDS = 5

@@ -29,7 +29,7 @@ class ProcessingBase(Construct):
     - Subscription of the queue to ``topic`` with **raw message delivery**
       (``subscriptions.SqsSubscription(queue, raw_message_delivery=True)``).
     - ``common.python_function(name="processor", handler="processor.handler.main")`` with
-      env ``TABLE_NAME``, ``QOE_TOPIC_ARN`` and ``QOE_THRESHOLD`` (default ``30``).
+      env ``TABLE_NAME``, ``QOE_TOPIC_ARN`` and ``QOE_THRESHOLD`` (default ``100``).
       Grant read/write on ``core.table``, publish on ``core.qoe_topic`` and
       ``queue.grant_consume_messages(function)``. The pipeline imports this function by
       ARN, so every permission is granted here.
@@ -86,7 +86,7 @@ class ProcessingBase(Construct):
             environment={
                 "TABLE_NAME": cfg.table_name,
                 "QOE_TOPIC_ARN": core.qoe_topic.topic_arn,
-                "QOE_THRESHOLD": "30",
+                "QOE_THRESHOLD": "100",
             },
         )
         core.table.grant_read_write_data(self.function)

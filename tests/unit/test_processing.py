@@ -71,7 +71,7 @@ def test_processing_base_configures_processor_and_permissions():
                     "STAGE": "dev",
                     "TABLE_NAME": cfg.table_name,
                     "QOE_TOPIC_ARN": Match.any_value(),
-                    "QOE_THRESHOLD": "30",
+                    "QOE_THRESHOLD": "100",
                 }
             },
         },

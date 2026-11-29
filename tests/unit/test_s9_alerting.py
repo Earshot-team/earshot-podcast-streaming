@@ -51,8 +51,8 @@ def test_s9_sends_buffer_batches_and_waits_for_the_qoe_metric():
 
     events = [event for batch in ctx.api.batches for event in batch]
     assert measurement.passed
-    assert len(ctx.api.batches) == 5
-    assert [len(batch) for batch in ctx.api.batches] == [25, 25, 25, 25, 20]
+    assert len(ctx.api.batches) == 8
+    assert [len(batch) for batch in ctx.api.batches] == [25, 25, 25, 25, 25, 25, 25, 25]
     assert len(events) == s9_alerting.EVENT_COUNT
     assert all(event["event_type"] == "buffer" for event in events)
     assert all(event["region"] == s9_alerting.REGION for event in events)
@@ -72,6 +72,6 @@ def test_s9_stops_if_ingest_rejects_a_buffer_batch():
     measurement = s9_alerting.run(ctx)
 
     assert not measurement.passed
-    assert "accepted 24/120" in measurement.measured
+    assert "accepted 24/200" in measurement.measured
     assert len(ctx.api.batches) == 1
     assert ctx.cloudwatch.calls == 1

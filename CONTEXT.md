@@ -366,7 +366,7 @@ Table **`earshot-<stage>-main`** · on-demand · `PK` (S) + `SK` (S) · GSI **`G
 ### 8.2 Required write patterns (M4)
 - **Progress (every event type):** `UpdateItem` SET fields, with `ConditionExpression: attribute_not_exists(client_ts) OR client_ts < :ts`. `ConditionalCheckFailedException` = stale event → ignore, count `StaleEvents`.
 - **Trending (`play` only):** `TransactWriteItems` = [Put dedupe marker with `attribute_not_exists(PK)`, Update trending counter `ADD plays :1`]. Cancelled because of the marker condition = duplicate → skip, count `DuplicateEvents`. This makes trending **exact** even with retries.
-- **QoE (`buffer` only):** Put dedupe marker (conditional). If that succeeds, `UpdateItem ADD buffers :1` with `ReturnValues=UPDATED_NEW`. If the new value **equals** `QOE_THRESHOLD` (env, default `30` per region per minute), publish **one** SNS message to the QoE topic. (A crash between the two writes may undercount by 1; acceptable for alerting.)
+- **QoE (`buffer` only):** Put dedupe marker (conditional). If that succeeds, `UpdateItem ADD buffers :1` with `ReturnValues=UPDATED_NEW`. If the new value **equals** `QOE_THRESHOLD` (env, default `100` per region per minute), publish **one** SNS message to the QoE topic. (A crash between the two writes may undercount by 1; acceptable for alerting.)
 - Trending date and QoE minute come from **`server_ts`** (UTC).
 
 ### 8.3 Genres (fixed)
@@ -496,7 +496,7 @@ python -m simulator replay   --file events.jsonl --direct --stage <stage>   # pu
 - Authenticates as `sim-bot` through the `sim` app client. Refreshes the token before expiry.
 - Sends batches of 25 to `POST /events`. Retries only `THROTTLED`.
 - At the end, writes a run report: `{"run_id","start_ms","end_ms","sent","accepted","rejected_by_reason":{...}}`.
-- `buffer-storm` mode: ≥ 100 `buffer` events/min in one region (QoE threshold is 30).
+- `buffer-storm` mode: ≥ 100 `buffer` events/min in one region (QoE threshold is 100).
 - Files from `generate` are the fixtures M4 and M5 use to build and test **without AWS**.
 
 ---
@@ -556,6 +556,7 @@ Add the newest entry at the top: `YYYY-MM-DD · M<#> · §<section> · what chan
 
 | Date | Who | Section | Change |
 |---|---|---|---|
+| 2026-11-29 | M4 | §8.2, §11 | Raise `QOE_THRESHOLD` from 30 to 100 for the 100 events/s demo load. Seed-42, 2,000-user, 10-minute normal simulations averaged 221.0/137.4/118.6/82.6 buffers/min (us-east/us-west/eu-west/ap-south) at 500 events/s and 43.4/28.8/23.8/17.6 at 100 events/s. At 500 events/s, alerts are expected. Update S9 to send 200 buffers in one region inside one minute window, because 120 could split across two minute windows |
 | 2026-11-29 | M4 | §10 | Lower the hot processor mapping batch size from 100 to 10 and remove its batching window (0 s). In `josh`, the old mapping produced two S2 timeouts at 10 s; DynamoDB writes lagged `client_ts` by 21.0–25.9 s while queue age stayed 0 and processor execution took 0.13–1.06 s. The new mapping passed two 20-trial S2 runs (p95 619.2 ms and 407.4 ms; no position mismatches) |
 | 2026-11-26 | M5 | §10 | M5-05 recs job. Runs on demand (no schedule): Step Functions console, or `aws stepfunctions start-execution --state-machine-arn <arn>`. `run_id` is the execution's name; the windows end at the start time, or at the optional input `{"as_of": "<ISO time>"}`. Both queries write to `recs-runs/<run_id>/`. The Athena steps are hand-written states, not CDK's `AthenaStartQueryExecution`, which grants every S3 object, bucket creation and Glue writes; the role gets only this stage's workgroup, events table, `events/` reads, `recs-runs/` writes and the writer. No CloudWatch log group: Standard executions keep 90 days of history in the console. Writer timeout 120 s |
 | 2026-11-26 | M5 | §8.1, §10 | M5-04 recs writer. Input from the state machine: `{"run_id", "recs_csv", "popular_csv"}`, the `s3://` paths of the two Athena results; anything outside `s3://<lake>/recs-runs/` is refused. Both results are parsed completely before any write, so a malformed result fails the run and the previous items stay. Each user's `RECS` item is replaced whole; a user who no longer qualifies keeps their last item (no cleanup scan or expiry). An empty `popular.sql` result still writes `POPULAR` with `items: []` (`/home` treats it like a missing item) |

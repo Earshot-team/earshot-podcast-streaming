@@ -234,9 +234,9 @@ def is_qoe_buffer(playback_event: Mapping[str, Any]) -> bool:
 
 
 def qoe_threshold() -> int:
-    """Read the positive buffer alert threshold, defaulting to 30."""
+    """Read the positive buffer alert threshold, defaulting to 100."""
     try:
-        threshold = int(os.environ.get("QOE_THRESHOLD", "30"))
+        threshold = int(os.environ.get("QOE_THRESHOLD", "100"))
     except ValueError as error:
         raise ValueError("QOE_THRESHOLD must be a positive integer") from error
     if threshold <= 0:

@@ -447,9 +447,9 @@ def test_main_skips_buffer_events_missing_qoe_fields(monkeypatch, invalid_field)
     assert result == {"batchItemFailures": []}
 
 
-def test_qoe_threshold_defaults_to_thirty_and_rejects_invalid_values(monkeypatch):
+def test_qoe_threshold_defaults_to_one_hundred_and_rejects_invalid_values(monkeypatch):
     monkeypatch.delenv("QOE_THRESHOLD", raising=False)
-    assert handler.qoe_threshold() == 30
+    assert handler.qoe_threshold() == 100
 
     monkeypatch.setenv("QOE_THRESHOLD", "not-a-number")
     with pytest.raises(ValueError, match="positive integer"):
