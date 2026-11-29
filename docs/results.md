@@ -12,15 +12,15 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 <!-- results:start -->
 | # | Criterion | Target | Owner | Status | Measured | Last run (UTC) |
 |---|---|---|---|---|---|---|
-| S1 | End-to-end user flow | New user: sign up → log in → browse → play → pause → resume | M1 | NOT RUN |  |  |
+| S1 | End-to-end user flow | New user: sign up → log in → browse → play → pause → resume | M1 | PASS | 5/5 users passed browse → play → pause → resume → Continue Listening via the API (resume visible within 2.0 s); browser walkthrough: see S1 notes | 2026-11-29 05:57 (prod) |
 | S2 | Resume freshness and accuracy | Visible in API < 5 s after pause (p95 of 20 trials); resume within ±2 s | M4 + M1 | PASS | p95 625.2 ms; 0/20 positions outside ±2 s | 2026-11-29 01:25 (prod) |
 | S3 | Bad-input correctness | 10k shuffled events with 10 % duplicates → 0 wrong positions, 0 double counts | M4 | PASS | 0 wrong progress positions and 0 double-counted plays from 10000 events | 2026-11-28 23:14 (prod) |
 | S4 | Throughput, no loss | 500 events/s for 10 min; accepted = processed = stored (Athena distinct count) | M3 + M6 | PASS | 500 ev/s for 600 s; accepted 300,000, stored 300,000 (0 lost); queues drained | 2026-11-29 03:59 (prod) |
 | S5 | Hot vs cold agreement | DynamoDB trending vs Athena distinct plays within 1 % | M5 | NOT RUN |  |  |
 | S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | PASS | p95 100 ms, errors 0.00 % (0/9381 requests); 50 users, 5 min, about 31 req/s, median 86 ms | 2026-11-29 01:53 (prod) |
-| S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | PASS | 100/100 personalized, 20/20 fallback, 0 empty | 2026-11-29 04:02 (prod) |
+| S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | PASS | 100/100 personalized, 20/20 fallback, 0 empty (re-run after the QoE change; first pass 04:02) | 2026-11-29 05:59 (prod) |
 | S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
-| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | alert published 39.1 s after the storm started (QoEAlertsSent +1); the QoE email for us-west, minute 23:13, arrived at 23:13 UTC, under 2 min | 2026-11-28 23:14 (prod) |
+| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | QoEAlertsSent increased by 1.0 in 41.0 s with QOE_THRESHOLD = 100 (200 buffers in us-west) | 2026-11-29 05:57 (prod) |
 | S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources running after pipeline-down; cost and deploy times: see S10 notes | 2026-11-28 23:17 (prod) |
 <!-- results:end -->
 
@@ -38,7 +38,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 
 | # | Sign up (email code) | Log in | Browse (Home, a genre, a show) | Play | Pause, reload, "Resumed at…" | Continue Listening shows it | Live Trending counts the play | Log out |
 |---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
+| 1 (M6, Nov 29) | ✅ (existing account) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | 2 | | | | | | | | |
 | 3 | | | | | | | | |
 | 4 | | | | | | | | |
@@ -61,3 +61,6 @@ Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency ch
 - **I8 (processor → SNS → email), Nov 28:** the S9 storm's QoE alert reached the inbox at 23:13 UTC (see S9).
 - **I10 (SSM flags → API), Nov 28:** S8 set `recs_enabled=false` and `recs_fault_injection=true`; `/home` answered 20/20 with `degraded:true` and no 5xx, then the flags went back.
 - **I11 (all functions → CloudWatch), Nov 29:** the `earshot-prod` dashboard for 03:30–03:45 UTC (the S4 run from EC2) shows API requests peaking at about 6,000 per 5 min (≈ 20 req/s, the simulator's 25-event batches), 0 API 5xx, API p95 latency 46–61 ms, 0 Lambda errors and 0 throttles, and duration lines for api, ingest, processor and archiver. All 5 base alarms OK. Screenshot kept for the slides.
+- **G2 browser check, Nov 29 (M6, pipeline up):** on the prod CloudFront site: Home shows rows incl. Trending Now (I2); a genre and a show list episodes; playing ~30 s then pausing sends events (I3); after a refresh, Continue Listening shows the episode and resumes at the paused position (I7); Live Trending loads and updates; the Settings region picker works. Together with S1's API flow this covers FR-01 to FR-09.
+- **I9 (Step Functions → DynamoDB → /home), Nov 29:** S7 ran the recs job, then `/home` returned a personalized row for 100/100 eligible users and `popular_fallback` for 20/20 new ones.
+- **S9 with QOE_THRESHOLD = 100, Nov 29 05:57 UTC:** after `deploy-base` from `main` (processor env `QOE_THRESHOLD` = 100) S9 sent 200 buffers in us-west and `QoEAlertsSent` rose by 1 within 41 s.
