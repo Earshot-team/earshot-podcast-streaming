@@ -448,7 +448,7 @@ API Lambdas cache `flags` for **10 s**.
 
 | Function | Queue | Batch size | Batching window | Max concurrency | Report batch item failures |
 |---|---|---|---|---|---|
-| processor (M4) | hot | 100 | 1 s | 5 | on |
+| processor (M4) | hot | 10 | 0 s | 5 | on |
 | archiver (M5) | cold | 1000 | 60 s | 2 | on |
 
 They live in the pipeline stack because Lambda polls a queue even when it's empty: about 650k SQS requests a month per queue, which is most of the 1M-request free tier.
@@ -556,6 +556,7 @@ Add the newest entry at the top: `YYYY-MM-DD · M<#> · §<section> · what chan
 
 | Date | Who | Section | Change |
 |---|---|---|---|
+| 2026-11-29 | M4 | §10 | Lower the hot processor mapping batch size from 100 to 10 and remove its batching window (0 s). In `josh`, the old mapping produced two S2 timeouts at 10 s; DynamoDB writes lagged `client_ts` by 21.0–25.9 s while queue age stayed 0 and processor execution took 0.13–1.06 s. The new mapping passed two 20-trial S2 runs (p95 619.2 ms and 407.4 ms; no position mismatches) |
 | 2026-11-26 | M5 | §10 | M5-05 recs job. Runs on demand (no schedule): Step Functions console, or `aws stepfunctions start-execution --state-machine-arn <arn>`. `run_id` is the execution's name; the windows end at the start time, or at the optional input `{"as_of": "<ISO time>"}`. Both queries write to `recs-runs/<run_id>/`. The Athena steps are hand-written states, not CDK's `AthenaStartQueryExecution`, which grants every S3 object, bucket creation and Glue writes; the role gets only this stage's workgroup, events table, `events/` reads, `recs-runs/` writes and the writer. No CloudWatch log group: Standard executions keep 90 days of history in the console. Writer timeout 120 s |
 | 2026-11-26 | M5 | §8.1, §10 | M5-04 recs writer. Input from the state machine: `{"run_id", "recs_csv", "popular_csv"}`, the `s3://` paths of the two Athena results; anything outside `s3://<lake>/recs-runs/` is refused. Both results are parsed completely before any write, so a malformed result fails the run and the previous items stay. Each user's `RECS` item is replaced whole; a user who no longer qualifies keeps their last item (no cleanup scan or expiry). An empty `popular.sql` result still writes `POPULAR` with `items: []` (`/home` treats it like a missing item) |
 | 2026-11-26 | M1 | §9 | Login page: separate **Log in** and **Sign up** buttons. Sign up runs the same code + PKCE flow on Cognito's `/signup` page (it takes the same parameters as `/oauth2/authorize` and returns the same code), so nothing changes for the API or the web client |

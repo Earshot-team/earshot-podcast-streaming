@@ -100,8 +100,8 @@ class ProcessingPipeline(Construct):
     Must create:
     - ``lambda_.EventSourceMapping`` from ``cfg.hot_queue_arn`` to the processor imported
       **by ARN** (``lambda_.Function.from_function_arn(self, "Processor",
-      cfg.function_arn("processor"))``). Settings from CONTEXT §10: batch size 100,
-      batching window 1 s, report batch item failures, maximum concurrency 5.
+      cfg.function_arn("processor"))``). Settings from CONTEXT §10: batch size 10,
+      no batching window, report batch item failures, maximum concurrency 5.
 
     Lambda polls the queue even when it's empty, which is why this lives in the pipeline
     stack and comes down after each session.
@@ -120,8 +120,7 @@ class ProcessingPipeline(Construct):
             "HotQueueMapping",
             target=processor,
             event_source_arn=cfg.hot_queue_arn,
-            batch_size=100,
-            max_batching_window=Duration.seconds(1),
+            batch_size=10,
             report_batch_item_failures=True,
             max_concurrency=5,
         )

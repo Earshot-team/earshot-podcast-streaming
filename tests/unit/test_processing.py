@@ -89,14 +89,13 @@ def test_processing_pipeline_uses_contract_mapping_settings():
     ProcessingPipeline(stack, "Processing", cfg=cfg)
     template = Template.from_stack(stack)
 
-    template.has_resource_properties(
-        "AWS::Lambda::EventSourceMapping",
-        {
-            "EventSourceArn": cfg.hot_queue_arn,
-            "FunctionName": cfg.function_name("processor"),
-            "BatchSize": 100,
-            "MaximumBatchingWindowInSeconds": 1,
-            "FunctionResponseTypes": ["ReportBatchItemFailures"],
-            "ScalingConfig": {"MaximumConcurrency": 5},
-        },
-    )
+    mappings = template.find_resources("AWS::Lambda::EventSourceMapping")
+    assert len(mappings) == 1
+    mapping = next(iter(mappings.values()))
+    assert mapping["Properties"] == {
+        "EventSourceArn": cfg.hot_queue_arn,
+        "FunctionName": cfg.function_name("processor"),
+        "BatchSize": 10,
+        "FunctionResponseTypes": ["ReportBatchItemFailures"],
+        "ScalingConfig": {"MaximumConcurrency": 5},
+    }
