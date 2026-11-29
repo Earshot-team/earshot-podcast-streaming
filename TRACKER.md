@@ -59,7 +59,7 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 
 | ID | Task | Owner | Depends on | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| G0-1 | Review `CONTEXT.md` §6–§9; all 6 approve; set contract status to `FROZEN` | All | — | done | PR_LINK | All 6 approved on GitHub (the **contract status approvals** check stays red until then); `CONTEXT.md` status is `FROZEN`. Earlier attempts: #46 (merged too early, undone in #47) and #51 (closed before the QoE threshold change) |
+| G0-1 | Review `CONTEXT.md` §6–§9; all 6 approve; set contract status to `FROZEN` | All | — | done | [#80](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/80) | All 6 approved on GitHub (the **contract status approvals** check stays red until then); `CONTEXT.md` status is `FROZEN`. Earlier attempts: #46 (merged too early, undone in #47) and #51 (closed before the QoE threshold change) |
 
 ---
 
