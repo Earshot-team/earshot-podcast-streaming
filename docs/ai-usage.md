@@ -59,6 +59,7 @@
 | 2026-11-26 | M5 | Claude Code (Claude Opus 5.5) | Verifying M5-01 to M5-05 and M5-08 in stage `badhri` (deploy, check scripts, Athena queries, recs run, teardown and cost check) |
 | 2026-11-27 | M4 | Copilot SDK in VS Code | M4-05 hot-queue construct, S3 replay and S9 alert acceptance checks, and tests |
 | 2026-11-27 | M4 | Copilot SDK in VS Code | S2 API progress-freshness acceptance check and tests |
+| 2026-11-29 | M4 | Copilot SDK in VS Code | Measuring normal simulator buffer rates, tuning the QoE threshold to 100 and updating S9 to send 200 buffers in one minute window |
 | 2026-11-29 | M4 | Copilot SDK in VS Code | Investigating S2 hot-queue trigger delay, updating mapping settings and testing in the `josh` stage |
 | 2026-11-28 | M3 | Claude Code (Claude Opus 5.5) | M3-09 S4 throughput acceptance check (run report vs queues vs Athena) and its unit tests |
 | 2026-11-29 | M5 | Claude Code (Claude Opus 5.5) | M5-07 S7 personalization acceptance check (recs run, Athena eligibility, /home rows) and its unit tests |
