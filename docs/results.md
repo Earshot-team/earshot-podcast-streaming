@@ -20,7 +20,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | NOT RUN |  |  |
 | S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | NOT RUN |  |  |
 | S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
-| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | QoEAlertsSent increased by 1.0 in 39.1 s (alert published); email arrival time not recorded yet | 2026-11-28 23:14 (prod) |
+| S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | alert published 39.1 s after the storm started (QoEAlertsSent +1); the QoE email for us-west, minute 23:13, arrived at 23:13 UTC, under 2 min | 2026-11-28 23:14 (prod) |
 | S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources running after pipeline-down; cost and deploy times: see S10 notes | 2026-11-28 23:17 (prod) |
 <!-- results:end -->
 
@@ -28,7 +28,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 
 | Measurement | Target | Measured | Date | How |
 |---|---|---|---|---|
-| Semester cost of the shared `prod` account | < $30 | | | Billing console → Bills, month to date (add the months up) |
+| Semester cost of the shared `prod` account | < $30 | about $3.4 so far: Sep ≈ $0.8, Oct $0.46, Nov $2.11 month to date (forecast $2.15); budget OK | 2026-11-28 | Billing console → Bills, month to date (add the months up) |
 | `make pipeline-up STAGE=prod` | < 10 min | | | Time the command |
 | Full deploy from scratch: `deploy-base`, `seed`, `pipeline-up` on a new stage | < 25 min | | | Time the three commands |
 
@@ -39,3 +39,5 @@ Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency ch
 - **I12 (catalog IDs in every account), Nov 25, M2:** `make seed STAGE=prod` wrote 1,007 items (48 shows, 958 episodes, `FEATURED` with 20) to `earshot-prod-main`, the same as in stage `sankha`. A count scan returns 1,007, and the GSI1 query for `GENRE#true-crime` returns the shows in the same order as `contracts/samples/shows.json`.
 - **G1 thin slice (I1, I5, I6), Nov 28, M6:** after `deploy-base` and `pipeline-up` in `prod` from `main`, one `pause` event for `sim-g1test` (episode `62891327220`, position 123) sent with `curl` as sim-bot to `POST /events` returned `{"accepted":1,"rejected":[]}`. **I5:** the progress item `USER#sim-g1test` / `PROG#62891327220` appeared with `position_sec` 123 (`updated_at` 24.9 s after `client_ts`, see S2). **I6:** Athena (`earshot-prod` workgroup) found that `event_id` once in `events` for `dt='2026-11-28'`. **I1:** signing up and logging in on the CloudFront site worked, and the home page loaded shows from the prod API.
 - **S2 (FAIL), Nov 28:** trial 1 of 20 timed out at 10 s. Matches M4's stage `josh` runs (PR #66): the processor is invoked 20-22 s after ingest accepts the event. The position written was correct. A re-run at 23:25 doesn't count, because it ran after `pipeline-down`.
+- **S9 email, Nov 28:** the S9 buffer storm (us-west) produced the QoE email `{"region":"us-west","minute":"202611282313","buffers":30,"threshold":30}`, received at 23:13 UTC, in the same minute as the alert window. Earlier QoE emails at 23:07 UTC (us-east, us-west, eu-west) came from buffer events in the earlier test traffic.
+- **Hot queue alarm (M6-05), Nov 28:** `earshot-prod-hot-queue-age` went to ALARM at 23:10 UTC (oldest message 82 s at 23:04, threshold 60 s) and the ops email arrived. This also shows where S2's delay is: messages wait in the hot queue before the processor picks them up.

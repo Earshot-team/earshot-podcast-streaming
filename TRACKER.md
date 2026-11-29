@@ -177,8 +177,8 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | S6 | API performance | p95 < 500 ms @ 50 users, < 1 % errors | M6 + M2 | | todo |
 | S7 | Personalization coverage | 100 % eligible; never empty | M5 | | todo |
 | S8 | Graceful degradation | 0 × 5xx, `degraded:true` | M2 | 0 × 5xx, 20/20 `degraded:true` (prod, Nov 28) | done |
-| S9 | Quality alert | Email < 2 min | M4 + M3 | Alert published 39.1 s after the storm (prod, Nov 28); email arrival time to record | doing |
-| S10 | Cost & automation | < $30; pipeline-up < 10 min; full deploy < 25 min; 0 idle hourly | M6 | 0 hourly-billed after pipeline-down (prod, Nov 28); cost and deploy times to record | doing |
+| S9 | Quality alert | Email < 2 min | M4 + M3 | Alert 39.1 s after the storm; QoE email received at 23:13 UTC, same minute (prod, Nov 28) | done |
+| S10 | Cost & automation | < $30; pipeline-up < 10 min; full deploy < 25 min; 0 idle hourly | M6 | 0 hourly-billed after pipeline-down; semester cost ≈ $3.4 so far (prod, Nov 28); pipeline-up and full-deploy times to record | doing |
 
 ## Demo runbook (use on demo day)
 
