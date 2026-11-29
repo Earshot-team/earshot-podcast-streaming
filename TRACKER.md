@@ -21,7 +21,7 @@
 | M3 | Ingest & Simulator | Bhargav | sbhargav0620-ui | `bhargav` | ☑ | ☑ | ☑ |
 | M4 | Real-time Processing | Josh Gonsalves | josh-gonsalves | `josh` | ☑ | ☑ | ☑ |
 | M5 | Data Lake & Recommendations | Badhri | BadhriSrikanth | `badhri` | ☑ | ☑ | ☑ |
-| M6 | Platform, Monitoring & Testing | Shreevatsa | Shreevatsa123 | | ☑ | ☑ | ☐ |
+| M6 | Platform, Monitoring & Testing | Shreevatsa | Shreevatsa123 | `prod` | ☑ | ☑ | ☑ |
 | — | **Shared `prod` account** (owned by M6) | | | `prod` | ☑ | — | ☑ |
 
 This repo is **public**: don't put AWS account IDs, emails or keys in it.
