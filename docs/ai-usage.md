@@ -62,3 +62,4 @@
 | 2026-11-29 | M4 | Copilot SDK in VS Code | Investigating S2 hot-queue trigger delay, updating mapping settings and testing in the `josh` stage |
 | 2026-11-28 | M3 | Claude Code (Claude Opus 5.5) | M3-09 S4 throughput acceptance check (run report vs queues vs Athena) and its unit tests |
 | 2026-11-29 | M5 | Claude Code (Claude Opus 5.5) | M5-07 S7 personalization acceptance check (recs run, Athena eligibility, /home rows) and its unit tests |
+| 2026-11-29 | M1 | Kiro (Claude) | S1 acceptance check (API walkthrough for 5 new users), its unit tests, and the browser walkthrough table in `docs/results.md` |

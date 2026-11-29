@@ -32,6 +32,18 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | `make pipeline-up STAGE=prod` | < 10 min | 3 min 11 s | 2026-11-29 | Time the command |
 | Full deploy from scratch: `deploy-base`, `seed`, `pipeline-up` on a new stage | < 25 min | | | Time the three commands |
 
+## S1 notes (browser walkthrough, recorded by hand)
+
+`make acceptance STAGE=prod ONLY=S1` covers browse → play → pause → resume → Continue Listening through the API for 5 new users (pipeline up). The browser part is checked by hand on the prod CloudFront site with 5 new accounts (M1):
+
+| # | Sign up (email code) | Log in | Browse (Home, a genre, a show) | Play | Pause, reload, "Resumed at…" | Continue Listening shows it | Live Trending counts the play | Log out |
+|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | |
+| 2 | | | | | | | | |
+| 3 | | | | | | | | |
+| 4 | | | | | | | | |
+| 5 | | | | | | | | |
+
 ## Evidence
 
 Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency charts and the S9 alert email.
