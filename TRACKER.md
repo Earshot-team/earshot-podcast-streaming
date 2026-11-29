@@ -161,10 +161,10 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | I5 | Ingest → SNS topic → hot queue → processor | §10 | Progress item appears | G1 | done |
 | I6 | SNS topic → cold queue → archiver → S3 → Athena | §9 Glue table, §10 | `count_events.sql` > 0 | G1 | done |
 | I7 | Processor → DynamoDB → `/home` | §8.1 Progress, Trending | Continue + trending rows | G2 | todo |
-| I8 | Processor → SNS → email | §8.2 QoE | Alert email received | G4 | todo |
+| I8 | Processor → SNS → email | §8.2 QoE | Alert email received | G4 | done |
 | I9 | Step Functions → DynamoDB → `/home` | §8.1 RECS, POPULAR | Personalized row | G4 | todo |
-| I10 | SSM flags → API | §9 flags | S8 | G4 | todo |
-| I11 | All functions → CloudWatch | §10 metrics | Dashboard populated during sim run | G4 | todo |
+| I10 | SSM flags → API | §9 flags | S8 | G4 | done |
+| I11 | All functions → CloudWatch | §10 metrics | Dashboard populated during sim run | G4 | done |
 | I12 | Catalog snapshot → every account | §8.1 IDs | Same IDs everywhere after `make seed` | G1 | done |
 
 ## Success criteria (record evidence in `docs/results.md`)
