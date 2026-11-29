@@ -51,8 +51,8 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 |---|---|---|
 | **G0 Foundations** | G0-1, M6-01, M6-02, M6-03, M2-01, M2-07, M3-04 done; every Team row fully ticked | todo |
 | **G1 Thin slice** | In `prod`, an event sent with `curl` to `POST /events` reaches a DynamoDB progress item **and** an Athena row; web login works. Interfaces I1, I5, I6, I12 proven | done |
-| **G2 Core features** | FR-01–FR-09 (BRD) work on the real backend in `prod`. Interfaces I2, I3, I4, I7 proven | todo |
-| **G3 MVP** | S1 and S2 pass in `prod` and are recorded in `docs/results.md` | todo |
+| **G2 Core features** | FR-01–FR-09 (BRD) work on the real backend in `prod`. Interfaces I2, I3, I4, I7 proven | done |
+| **G3 MVP** | S1 and S2 pass in `prod` and are recorded in `docs/results.md` | done |
 | **G4 Complete** | Interfaces I8–I11 proven; S3, S5, S7, S8, S9 pass | todo |
 | **G5 Scale & backups** | S4 and S6 pass; backup video of every demo segment recorded | todo |
 | **G6 Final** | S10 measured; `docs/results.md` complete; slides done; 2 full rehearsals | todo |
@@ -114,7 +114,7 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | M4-05 | Processing construct: hot queue + DLQ + subscription + function (base); SQS trigger with §10 settings (pipeline) | M6-01, M3-03 | done | [#65](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/65) | Merged Nov 27; deployed and verified in stage `josh`: queue/DLQ, raw subscription, and enabled mapping match §10; pipeline destroyed and cost check clean |
 | M4-06 | S3 replay test `tests/acceptance/s3_replay.py` (expected results computed offline) | M3-05, M4-02 | done | [#65](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/65) | Merged Nov 27; `make acceptance STAGE=josh ONLY=S3` passed: 10,000 shuffled events, 10% duplicates, 0 wrong progress positions and 0 double-counted plays |
 | M4-07 | Hot queue trigger latency: reduce batch size, remove batching window, and recheck S2 | M4-05 | done | [#73](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/73) | In `josh`, the previous mapping timed out twice at 10 s (DynamoDB lag 21.0–25.9 s, queue age 0); batch size 10/no window passed two 20-trial S2 runs (p95 619.2 ms and 407.4 ms, no position mismatches). Pipeline down; cost check clean. Verified in `prod` Nov 29: trigger 10 / 0 s, S2 PASS (p95 625 ms) |
-| M4-08 | Tune QoE threshold for 100 events/s demo load and update S9 (§8.2, §11) | M3-06, M3-08, M6-07 | review | [#79](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/79) | Set default `QOE_THRESHOLD=100` in §8.2, the processor construct and handler fallback. Seed-42, 2,000-user, 10-minute normal runs measured 221.0/137.4/118.6/82.6 buffers/min (us-east/us-west/eu-west/ap-south) at 500 events/s and 43.4/28.8/23.8/17.6 at 100 events/s. The 500/s load is expected to alert; S9 now sends 200 distinct buffers in one region within one minute so it crosses 100. CI and changelog evidence pending PR approval |
+| M4-08 | Tune QoE threshold for 100 events/s demo load and update S9 (§8.2, §11) | M3-06, M3-08, M6-07 | done | [#79](https://github.com/Shreevatsa123/earshot-podcast-streaming/pull/79) | Set default `QOE_THRESHOLD=100` in §8.2, the processor construct and handler fallback. Seed-42, 2,000-user, 10-minute normal runs measured 221.0/137.4/118.6/82.6 buffers/min (us-east/us-west/eu-west/ap-south) at 500 events/s and 43.4/28.8/23.8/17.6 at 100 events/s. The 500/s load is expected to alert; S9 now sends 200 distinct buffers in one region within one minute so it crosses 100. CI and changelog evidence pending PR approval. Verified in `prod` Nov 29: processor env `QOE_THRESHOLD` = 100, S9 PASS (alert in 41 s) |
 
 ### M5: Data Lake & Recommendations
 | ID | Task | Depends on | Status | PR | Notes |
@@ -156,14 +156,14 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | ID | From → To | Contract (§) | Proven by | Gate | Status |
 |---|---|---|---|---|---|
 | I1 | Web → Cognito | Code + PKCE, access token | Login in browser | G1 | done |
-| I2 | Web → API reads | §7, EpisodeCard | Home renders real data | G2 | todo |
-| I3 | Web → `POST /events` | §6, §7.5 | 202 + message in the hot queue | G2 | todo |
+| I2 | Web → API reads | §7, EpisodeCard | Home renders real data | G2 | done |
+| I3 | Web → `POST /events` | §6, §7.5 | 202 + message in the hot queue | G2 | done |
 | I4 | Simulator → ingest | §7.2 sim client | Run report `accepted` > 0 | G2 | done |
 | I5 | Ingest → SNS topic → hot queue → processor | §10 | Progress item appears | G1 | done |
 | I6 | SNS topic → cold queue → archiver → S3 → Athena | §9 Glue table, §10 | `count_events.sql` > 0 | G1 | done |
-| I7 | Processor → DynamoDB → `/home` | §8.1 Progress, Trending | Continue + trending rows | G2 | todo |
+| I7 | Processor → DynamoDB → `/home` | §8.1 Progress, Trending | Continue + trending rows | G2 | done |
 | I8 | Processor → SNS → email | §8.2 QoE | Alert email received | G4 | done |
-| I9 | Step Functions → DynamoDB → `/home` | §8.1 RECS, POPULAR | Personalized row | G4 | todo |
+| I9 | Step Functions → DynamoDB → `/home` | §8.1 RECS, POPULAR | Personalized row | G4 | done |
 | I10 | SSM flags → API | §9 flags | S8 | G4 | done |
 | I11 | All functions → CloudWatch | §10 metrics | Dashboard populated during sim run | G4 | done |
 | I12 | Catalog snapshot → every account | §8.1 IDs | Same IDs everywhere after `make seed` | G1 | done |
@@ -172,7 +172,7 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 
 | # | Criterion | Target (CONTEXT §14) | Owner | Measured | Status |
 |---|---|---|---|---|---|
-| S1 | End-to-end flow | Sign up → resume | M1 | | todo |
+| S1 | End-to-end flow | Sign up → resume | M1 | API: 5/5 users browse → play → pause → resume → Continue (prod, Nov 29); browser walkthrough done once by M6, M1's 5-account table in `docs/results.md` | done |
 | S2 | Resume freshness / accuracy | < 5 s p95, ±2 s | M4 + M1 | p95 625 ms, 0/20 positions off (prod, Nov 29, after M4-07) | done |
 | S3 | Bad-input correctness | 0 wrong / 0 double | M4 | 0 wrong, 0 double from 10,000 events (prod, Nov 28) | done |
 | S4 | Throughput, no loss | 500 ev/s × 10 min, 0 lost | M3 + M6 | 500 ev/s for 600 s, 300,000 accepted = stored (prod, Nov 29, from EC2) | done |
