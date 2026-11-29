@@ -18,7 +18,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | S4 | Throughput, no loss | 500 events/s for 10 min; accepted = processed = stored (Athena distinct count) | M3 + M6 | NOT RUN |  |  |
 | S5 | Hot vs cold agreement | DynamoDB trending vs Athena distinct plays within 1 % | M5 | NOT RUN |  |  |
 | S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | PASS | p95 100 ms, errors 0.00 % (0/9381 requests); 50 users, 5 min, about 31 req/s, median 86 ms | 2026-11-29 01:53 (prod) |
-| S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | NOT RUN |  |  |
+| S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | PASS | 100/100 personalized, 20/20 fallback, 0 empty | 2026-11-29 04:02 (prod) |
 | S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
 | S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | alert published 39.1 s after the storm started (QoEAlertsSent +1); the QoE email for us-west, minute 23:13, arrived at 23:13 UTC, under 2 min | 2026-11-28 23:14 (prod) |
 | S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources running after pipeline-down; cost and deploy times: see S10 notes | 2026-11-28 23:17 (prod) |
