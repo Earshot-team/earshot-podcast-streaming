@@ -13,11 +13,11 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | # | Criterion | Target | Owner | Status | Measured | Last run (UTC) |
 |---|---|---|---|---|---|---|
 | S1 | End-to-end user flow | New user: sign up → log in → browse → play → pause → resume | M1 | NOT RUN |  |  |
-| S2 | Resume freshness and accuracy | Visible in API < 5 s after pause (p95 of 20 trials); resume within ±2 s | M4 + M1 | FAIL | progress was not visible within 10 s in trial 1 (the hot path takes 20-25 s from ingest to DynamoDB; M4 is looking at the SQS trigger) | 2026-11-28 23:14 (prod) |
+| S2 | Resume freshness and accuracy | Visible in API < 5 s after pause (p95 of 20 trials); resume within ±2 s | M4 + M1 | PASS | p95 625.2 ms; 0/20 positions outside ±2 s | 2026-11-29 01:25 (prod) |
 | S3 | Bad-input correctness | 10k shuffled events with 10 % duplicates → 0 wrong positions, 0 double counts | M4 | PASS | 0 wrong progress positions and 0 double-counted plays from 10000 events | 2026-11-28 23:14 (prod) |
 | S4 | Throughput, no loss | 500 events/s for 10 min; accepted = processed = stored (Athena distinct count) | M3 + M6 | NOT RUN |  |  |
 | S5 | Hot vs cold agreement | DynamoDB trending vs Athena distinct plays within 1 % | M5 | NOT RUN |  |  |
-| S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | NOT RUN |  |  |
+| S6 | API performance | /home p95 < 500 ms at 50 concurrent users, < 1 % errors (Locust from EC2) | M6 + M2 | PASS | p95 100 ms, errors 0.00 % (0/9381 requests); 50 users, 5 min, about 31 req/s, median 86 ms | 2026-11-29 01:53 (prod) |
 | S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | NOT RUN |  |  |
 | S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
 | S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | alert published 39.1 s after the storm started (QoEAlertsSent +1); the QoE email for us-west, minute 23:13, arrived at 23:13 UTC, under 2 min | 2026-11-28 23:14 (prod) |
@@ -29,7 +29,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | Measurement | Target | Measured | Date | How |
 |---|---|---|---|---|
 | Semester cost of the shared `prod` account | < $30 | about $3.4 so far: Sep ≈ $0.8, Oct $0.46, Nov $2.11 month to date (forecast $2.15); budget OK | 2026-11-28 | Billing console → Bills, month to date (add the months up) |
-| `make pipeline-up STAGE=prod` | < 10 min | | | Time the command |
+| `make pipeline-up STAGE=prod` | < 10 min | 3 min 11 s | 2026-11-29 | Time the command |
 | Full deploy from scratch: `deploy-base`, `seed`, `pipeline-up` on a new stage | < 25 min | | | Time the three commands |
 
 ## Evidence
@@ -41,3 +41,6 @@ Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency ch
 - **S2 (FAIL), Nov 28:** trial 1 of 20 timed out at 10 s. Matches M4's stage `josh` runs (PR #66): the processor is invoked 20-22 s after ingest accepts the event. The position written was correct. A re-run at 23:25 doesn't count, because it ran after `pipeline-down`.
 - **S9 email, Nov 28:** the S9 buffer storm (us-west) produced the QoE email `{"region":"us-west","minute":"202611282313","buffers":30,"threshold":30}`, received at 23:13 UTC, in the same minute as the alert window. Earlier QoE emails at 23:07 UTC (us-east, us-west, eu-west) came from buffer events in the earlier test traffic.
 - **Hot queue alarm (M6-05), Nov 28:** `earshot-prod-hot-queue-age` went to ALARM at 23:10 UTC (oldest message 82 s at 23:04, threshold 60 s) and the ops email arrived. This also shows where S2's delay is: messages wait in the hot queue before the processor picks them up.
+- **S2 (PASS), Nov 29:** after M4-07 (#73: hot trigger batch size 10, no batching window), S2 passed in `prod`: p95 625 ms over 20 trials, every position within ±2 s. A first run at 00:46 still failed because the pipeline had been deployed from a copy of `main` without #73 (the trigger still showed batch 100, window 1 s, and the event took 25.7 s); after pulling and redeploying, the trigger showed 10 / 0 and S2 passed.
+- **S6 (PASS), Nov 29:** Locust from the simulator instance (`tests/load/locustfile.py`), 50 users as random sim users, `GET /home` for 5 min: 9,381 requests, 0 failures, median 86 ms, p95 100 ms, max 1.5 s, about 31 req/s.
+- **Hot queue alarm again, Nov 29:** right after `pipeline-up` at 00:33 UTC, `earshot-prod-hot-queue-age` went to ALARM (oldest message 4,338 s) and emailed ops. The message was the S2 re-run event sent at 23:25 UTC while the pipeline was down; it waited in the queue as designed and was processed once the trigger was back.
