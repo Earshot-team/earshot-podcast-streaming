@@ -21,7 +21,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | S7 | Personalization coverage | 100 % of sampled users with ≥ 3 plays get a personalized row; new users get the fallback; never empty | M5 | PASS | 100/100 personalized, 20/20 fallback, 0 empty (re-run after the QoE change; first pass 04:02) | 2026-11-29 05:59 (prod) |
 | S8 | Graceful degradation | recs_enabled=false and recs_fault_injection=true → /home 0 × 5xx, degraded:true | M2 | PASS | 0 × 5xx, 20/20 degraded:true | 2026-11-28 23:14 (prod) |
 | S9 | Quality alerting | Buffer storm in one region → SNS email < 2 min | M4 + M3 | PASS | QoEAlertsSent increased by 1.0 in 41.0 s with QOE_THRESHOLD = 100 (200 buffers in us-west) | 2026-11-29 05:57 (prod) |
-| S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources running after pipeline-down; cost and deploy times: see S10 notes | 2026-11-28 23:17 (prod) |
+| S10 | Cost and automation | Semester < $30; pipeline-up < 10 min; full deploy from scratch < 25 min; after pipeline-down, 0 hourly-billed resources | M6 | PASS | 0 hourly-billed resources after pipeline-down; semester ≈ $3.4, pipeline-up 3 min 11 s, full deploy 8 min 49 s (S10 notes) | 2026-11-28 23:17 (prod) |
 <!-- results:end -->
 
 ## S10 notes (recorded by hand)
@@ -30,7 +30,7 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 |---|---|---|---|---|
 | Semester cost of the shared `prod` account | < $30 | about $3.4 so far: Sep ≈ $0.8, Oct $0.46, Nov $2.11 month to date (forecast $2.15); budget OK | 2026-11-28 | Billing console → Bills, month to date (add the months up) |
 | `make pipeline-up STAGE=prod` | < 10 min | 3 min 11 s | 2026-11-29 | Time the command |
-| Full deploy from scratch: `deploy-base`, `seed`, `pipeline-up` on a new stage | < 25 min | | | Time the three commands |
+| Full deploy from scratch: `deploy-base`, `seed`, `pipeline-up` on a new stage | < 25 min | 8 min 49 s (deploy-base 5 min 18 s, seed, pipeline-up 3 min 6 s), new stage `shreevatsa`, destroyed after | 2026-11-30 | Time the three commands |
 
 ## S1 notes (browser walkthrough, recorded by hand)
 
@@ -39,10 +39,10 @@ For anything checked by hand (the browser walkthrough, the alert email's arrival
 | # | Sign up (email code) | Log in | Browse (Home, a genre, a show) | Play | Pause, reload, "Resumed at…" | Continue Listening shows it | Live Trending counts the play | Log out |
 |---|---|---|---|---|---|---|---|---|
 | 1 (M6, Nov 29) | ✅ (existing account) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| 2 | | | | | | | | |
-| 3 | | | | | | | | |
-| 4 | | | | | | | | |
-| 5 | | | | | | | | |
+| 2 (M6 for M1, Nov 29) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 3 (M6 for M1, Nov 29) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 4 (M6 for M1, Nov 29) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 5 (M6 for M1, Nov 29) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Evidence
 
@@ -65,3 +65,7 @@ Screenshots, charts and links for the slides, e.g. the S4/S6 load and latency ch
 - **I9 (Step Functions → DynamoDB → /home), Nov 29:** S7 ran the recs job, then `/home` returned a personalized row for 100/100 eligible users and `popular_fallback` for 20/20 new ones.
 - **S9 with QOE_THRESHOLD = 100, Nov 29 05:57 UTC:** after `deploy-base` from `main` (processor env `QOE_THRESHOLD` = 100) S9 sent 200 buffers in us-west and `QoEAlertsSent` rose by 1 within 41 s.
 - **S5 (PASS), Nov 29 06:25 UTC:** `S5_DATE=2026-11-29 make acceptance STAGE=prod ONLY=S5` (queues already drained): DynamoDB `TREND#2026-11-29` counters and Athena distinct plays (`athena/reconcile_trending.sql`) both total 20,379 plays, and all 888 episodes match exactly. The day includes the 300,000-event S4 run.
+- **S10 full deploy, Nov 30:** `time (make deploy-base && make seed && make pipeline-up)` on a brand-new stage `shreevatsa` in the shared account took 8 min 49 s; then `make destroy-all STAGE=shreevatsa` and the cost check was clean.
+- **S1 browser walkthrough rows 2–5, Nov 29 (M6 for M1):** 4 new accounts on the prod site: sign up with the email code, log in, browse, play, pause and reload (resumed), Continue Listening, Live Trending counts the play, recommendations after the recs run, log out. All worked.
+- **Buffer-storm mode (M3-08), Nov 30:** `python -m simulator run --stage prod --users 200 --rate 50 --duration 120 --mode buffer-storm --storm-region eu-west` (00:56:29 UTC): 358 storm buffers (≈ 180/min) on top of normal traffic; exactly one QoE email, `{"region":"eu-west","minute":"202611300057","buffers":100,"threshold":100}`, arrived at 00:57 UTC, about 1 minute after the storm started. No other region alerted.
+- **Live traffic for the demo video, Nov 30:** `simulator run --users 500 --rate 100 --duration 180`: 18,000 events at 100.0 ev/s, all accepted, 0 retries.
