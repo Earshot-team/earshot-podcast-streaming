@@ -8,7 +8,7 @@
 >
 > If an AI suggestion contradicts this file, this file wins. If the file itself is wrong, fix it in a PR. Don't let the AI work around it.
 >
-> **Contract status:** `DRAFT` (becomes `FROZEN` when tracker task G0-1 is done; after that, only additive changes)
+> **Contract status:** `FROZEN` (G0-1: all 6 members approved). Only additive changes from now on, through a `contract-change` PR (§12)
 
 ---
 
@@ -556,6 +556,7 @@ Add the newest entry at the top: `YYYY-MM-DD · M<#> · §<section> · what chan
 
 | Date | Who | Section | Change |
 |---|---|---|---|
+| 2026-11-29 | All | §6–§9 | G0-1: contracts §6–§9 reviewed and approved on GitHub by all 6 members; status `DRAFT` → `FROZEN`. From now on only additive changes (new optional field, new route, new item type) through a `contract-change` PR (§12); never rename or remove a field. Includes M4-08's QoE threshold of 100 (§8.2) |
 | 2026-11-29 | M4 | §8.2, §11 | Raise `QOE_THRESHOLD` from 30 to 100 for the 100 events/s demo load. Seed-42, 2,000-user, 10-minute normal simulations averaged 221.0/137.4/118.6/82.6 buffers/min (us-east/us-west/eu-west/ap-south) at 500 events/s and 43.4/28.8/23.8/17.6 at 100 events/s. At 500 events/s, alerts are expected. Update S9 to send 200 buffers in one region inside one minute window, because 120 could split across two minute windows |
 | 2026-11-29 | M4 | §10 | Lower the hot processor mapping batch size from 100 to 10 and remove its batching window (0 s). In `josh`, the old mapping produced two S2 timeouts at 10 s; DynamoDB writes lagged `client_ts` by 21.0–25.9 s while queue age stayed 0 and processor execution took 0.13–1.06 s. The new mapping passed two 20-trial S2 runs (p95 619.2 ms and 407.4 ms; no position mismatches) |
 | 2026-11-26 | M5 | §10 | M5-05 recs job. Runs on demand (no schedule): Step Functions console, or `aws stepfunctions start-execution --state-machine-arn <arn>`. `run_id` is the execution's name; the windows end at the start time, or at the optional input `{"as_of": "<ISO time>"}`. Both queries write to `recs-runs/<run_id>/`. The Athena steps are hand-written states, not CDK's `AthenaStartQueryExecution`, which grants every S3 object, bucket creation and Glue writes; the role gets only this stage's workgroup, events table, `events/` reads, `recs-runs/` writes and the writer. No CloudWatch log group: Standard executions keep 90 days of history in the console. Writer timeout 120 s |
