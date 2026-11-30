@@ -54,7 +54,7 @@ This repo is **public**: don't put AWS account IDs, emails or keys in it.
 | **G2 Core features** | FR-01–FR-09 (BRD) work on the real backend in `prod`. Interfaces I2, I3, I4, I7 proven | done |
 | **G3 MVP** | S1 and S2 pass in `prod` and are recorded in `docs/results.md` | done |
 | **G4 Complete** | Interfaces I8–I11 proven; S3, S5, S7, S8, S9 pass | done |
-| **G5 Scale & backups** | S4 and S6 pass; backup video of every demo segment recorded | todo |
+| **G5 Scale & backups** | S4 and S6 pass; backup video of every demo segment recorded | done |
 | **G6 Final** | S10 measured; `docs/results.md` complete; slides done; 2 full rehearsals | todo |
 
 | ID | Task | Owner | Depends on | Status | PR | Notes |
