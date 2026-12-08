@@ -13,7 +13,6 @@
 [![AWS CDK](https://img.shields.io/badge/AWS_CDK-v2-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)](https://aws.amazon.com/cdk/)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 
-**[🚀 Try it live](https://d3vq0hlmickrxd.cloudfront.net)** · **[📊 Results](docs/results.md)** · **[📐 Architecture](CONTEXT.md)** · **[📋 Requirements](docs/BRD.md)**
 
 </div>
 
