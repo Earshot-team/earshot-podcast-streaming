@@ -98,8 +98,6 @@ Audio streams straight from each publisher's public feed. Earshot stores only sh
 
 <div align="center">
 
-**EARSHOT** Every story, within earshot.
-
-Made with ❤️ by Team Earshot · © 2026
+Made with ❤️ by Team Earshot  © 2026
 
 </div>
