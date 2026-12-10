@@ -43,7 +43,7 @@ Audio streams straight from each publisher's public feed. Earshot stores only sh
 <div align="center">
 
 <a href="https://drive.google.com/file/d/1R36x9MZE7ioVds6Bj6xgkhrE3uf6_Rbc/view?usp=sharing">
-  <img src="https://drive.google.com/thumbnail?id=1R36x9MZE7ioVds6Bj6xgkhrE3uf6_Rbc&sz=w1000" width="720" alt="Earshot demo video. Click to watch on Google Drive">
+  <img src="images/login-page.png" width="720" alt="Earshot demo video. Click to watch on Google Drive">
 </a>
 
 **▶️ [Watch the full demo on Google Drive](https://drive.google.com/file/d/1R36x9MZE7ioVds6Bj6xgkhrE3uf6_Rbc/view?usp=sharing)**
@@ -54,11 +54,11 @@ Audio streams straight from each publisher's public feed. Earshot stores only sh
 
 <div align="center">
 
-| Login | Home |
+| Home | Top Podcasts |
 |:---:|:---:|
-| <img src="SCREENSHOT_LOGIN" width="420" alt="Earshot login page with a moving cover collage"> | <img src="SCREENSHOT_HOME" width="420" alt="Earshot home page with hero spotlight and podcast rows"> |
-| **Live Trending** | **Player and resume** |
-| <img src="SCREENSHOT_TRENDING" width="420" alt="Live trending chart"> | <img src="SCREENSHOT_PLAYER" width="420" alt="Player dock showing Resumed at"> |
+| <img src="images/home-page.png" width="420" alt="Earshot login page with a moving cover collage"> | <img src="images/continue-listening.png" width="420" alt="Earshot home page with hero spotlight and podcast rows"> |
+| **Live Trending** | **Recommendation** |
+| <img src="images/live-trending.png" width="420" alt="Live trending chart"> | <img src="images/recommendations.png" width="420" alt="Player dock showing Resumed at"> |
 
 </div>
 
