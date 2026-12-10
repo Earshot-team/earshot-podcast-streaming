@@ -8,13 +8,7 @@
 
 [![Live App](https://img.shields.io/badge/Live_App-Open_Earshot-7c3aed?style=for-the-badge&logo=amazoncloudwatch&logoColor=white)](https://d3vq0hlmickrxd.cloudfront.net)
 [![Demo Video](https://img.shields.io/badge/Demo-Watch_Video-a855f7?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1R36x9MZE7ioVds6Bj6xgkhrE3uf6_Rbc/view?usp=sharing)
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)](https://aws.amazon.com)
-[![AWS CDK](https://img.shields.io/badge/AWS_CDK-v2-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)](https://aws.amazon.com/cdk/)
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 
-**[🚀 Try it live](https://d3vq0hlmickrxd.cloudfront.net)** · **[🎬 Demo video](#-demo-video)** · **[📊 Results](docs/results.md)** · **[📐 Architecture](CONTEXT.md)** · **[📋 Requirements](docs/BRD.md)**
 
 </div>
 
@@ -22,7 +16,7 @@
 
 ## ✨ About
 
-Earshot is a podcast app you open in your browser. You sign up, browse 48 real podcasts across 8 genres, and press play. Earshot remembers where you stopped, shows what is trending **right now**, and recommends shows based on what you listen to.
+Earshot is a podcast streaming app you open in your browser. You sign up, browse 48 real podcasts across 8 genres, and press play. Earshot remembers where you stopped, shows what is trending **right now**, and recommends shows based on what you listen to.
 
 Behind the player sits a cloud data pipeline. Every play, pause, seek and 15 second heartbeat becomes an event. Those events flow through AWS in two ways:
 
@@ -31,7 +25,7 @@ Behind the player sits a cloud data pipeline. Every play, pause, seek and 15 sec
 
 Audio streams straight from each publisher's public feed. Earshot stores only show details and listening events, never audio files.
 
-Earshot was built by a team of six for **MSML 650 Cloud Computing (Fall 2026)** at the University of Maryland.
+
 
 ## 🚀 Try It Live
 
